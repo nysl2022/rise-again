@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Rise Again</title>
+<meta name="claude:search" content="Rise Again est une application mobile pour apprendre à parler l'anglais américain quand on est débutant francophone. On répète des phrases, on suit des dialogues réels (école, restaurant, travail, informatique) et on discute librement à voix haute, avec correction et explication de la logique de chaque phrase en français. Interface en bandeau corail avec un soleil levant, niveaux sans limite, série de jours et mode hors ligne, comme un coach de langue de poche.">
+<meta name="theme-color" content="#f2542d">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#170e1d);--card:light-dark(#ffffff,#22152b);--soft:light-dark(#fff0ea,#2d1b36);--ink:light-dark(#24122e,#f6eef8);--mute:light-dark(#6d5a75,#b9a6c2);--line:light-dark(#f0dfe0,#3a2645);--sun:light-dark(#f2542d,#d9461f);--gold:#ffc83d;--plum:#2a1736;--ok:light-dark(#11804f,#5fd9a0);--bad:light-dark(#c2361c,#ff8d74)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Lexend,system-ui,-apple-system,Roboto,sans-serif;overflow-x:clip;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+h1,h2,h3,h4{line-height:1.1;margin:0}
+button{font:inherit;cursor:pointer;border:0;border-radius:14px;min-height:46px;padding:10px 16px;color:inherit;background:var(--soft)}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible,textarea:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+textarea,input,select{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:14px;padding:12px;width:100%}
+.wrap{max-width:680px;margin:0 auto;padding:0 16px}
+.hide{display:none!important}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.note{font-size:13px;color:var(--mute);margin:6px 0 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;margin-top:14px}
+.btn{background:var(--sun);color:#fff;font-weight:600}
+.gold{background:var(--gold);color:var(--plum);font-weight:600}
+.tag{display:inline-block;font-size:13px;font-weight:600;padding:3px 10px;border-radius:99px;background:var(--soft);color:var(--sun)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--sun);color:#fff;padding:calc(18px + env(safe-area-inset-top)) 0 22px;position:relative;overflow:hidden}
+.top .wrap{position:relative;z-index:1}
+.top .brand{display:flex;justify-content:space-between;align-items:center;gap:10px;font-weight:600}
+.mode{font-size:12px;font-weight:600;background:rgba(255,255,255,.2);padding:4px 10px;border-radius:99px}
+.top h1{font-size:clamp(32px,9vw,46px);font-weight:700;margin-top:18px}
+.top p{margin:6px 0 0;max-width:34ch;opacity:.95}
+.sunart{position:absolute;right:-30px;bottom:-8px;width:220px;height:140px;opacity:.95}
+</style>
+<header class="top" id="top">
+ <svg class="sunart" viewBox="0 0 220 140" aria-hidden="true"><circle cx="130" cy="140" r="70" fill="#ffc83d"/><g stroke="#ffc83d" stroke-width="6" stroke-linecap="round"><path d="M130 50v-24M75 70 60 55M185 70l15-15M50 120H28M210 120h22"/></g><rect x="0" y="122" width="220" height="18" fill="#2a1736" opacity=".25"/><rect x="0" y="132" width="220" height="8" fill="#2a1736" opacity=".35"/></svg>
+ <div class="wrap">
+  <div class="brand"><span>Rise Again</span><span class="mode" id="modeTag">Mode hors ligne</span></div>
+  <h1 id="hello">Rise again.</h1>
+  <p id="helloSub">Chaque jour, un peu plus d'anglais. Tomber n'est rien, se relever est tout.</p>
+ </div>
+</header>
+
+<main class="wrap" id="main">
+
+<style>
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px}
+.stat b{display:block;font-size:26px;line-height:1.1}
+.stat span{font-size:13px;color:var(--mute)}
+.bar{height:10px;background:var(--soft);border-radius:99px;overflow:hidden;margin-top:8px}
+.bar i{display:block;height:100%;background:var(--sun);border-radius:99px;width:0;transition:width .4s}
+.big{display:grid;gap:10px;margin-top:14px}
+.big button{display:flex;justify-content:space-between;align-items:center;text-align:left;padding:16px 18px;min-height:70px;font-size:17px;font-weight:600}
+.big button small{display:block;font-weight:400;font-size:13px;opacity:.85}
+.daily .en{font-size:22px;font-weight:600;margin:6px 0 2px}
+</style>
+<section id="v-home">
+ <div class="stats">
+  <div class="stat"><b id="sStreak">0</b><span>jours debout</span></div>
+  <div class="stat"><b id="sLevel">1</b><span id="sStage">Premiers pas</span></div>
+  <div class="stat"><b id="sToday">0/5</b><span>objectif du jour</span></div>
+ </div>
+ <div class="card">
+  <div class="row" style="justify-content:space-between"><b id="lvlLine">Niveau 1</b><span class="note" style="margin:0" id="xpLine">0 / 40 XP</span></div>
+  <div class="bar"><i id="xpBar"></i></div>
+  <p class="note" id="resMsg"></p>
+ </div>
+ <div class="big">
+  <button class="btn" type="button" data-go="phrases"><span>Parler : phrase suivante<small id="nextHint">Écoute, répète, je corrige</small></span><span>→</span></button>
+  <button class="gold" type="button" data-go="dialogues"><span>Dialogue guidé<small id="dlgHint">Une vraie scène, réplique par réplique</small></span><span>→</span></button>
+  <button type="button" data-go="talk"><span>Conversation libre<small>Parle avec un Américain (Claude, en ligne)</small></span><span>→</span></button>
+ </div>
+ <div class="card daily">
+  <span class="tag">Phrase du jour</span>
+  <p class="en" id="dEn"></p>
+  <p style="margin:0" id="dFr"></p>
+  <p class="note" id="dPh"></p>
+  <div class="row" style="margin-top:10px"><button type="button" id="dPlay">▶ Écouter</button></div>
+ </div>
+</section>
+
+<style>
+.topics{display:flex;gap:8px;overflow-x:auto;padding:4px 0 8px;margin-top:14px;scrollbar-width:none}
+.chip{flex:none;min-height:40px;padding:8px 14px;border-radius:99px;font-size:14px;background:var(--soft)}
+.chip[aria-pressed=true]{background:var(--plum);color:#fff}
+.target{font-size:clamp(26px,7.5vw,38px);font-weight:600;line-height:1.15;margin:8px 0 6px;overflow-wrap:break-word}
+.voice{margin-top:14px}
+.mic{width:100%;min-height:74px;background:var(--sun);color:#fff;font-weight:600;font-size:18px;display:flex;gap:12px;align-items:center;justify-content:center;border-radius:18px}
+.mic svg{width:28px;height:28px}
+.mic.live{background:var(--ok);animation:pulse 1.3s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 10px rgba(17,128,79,.2)}}
+.voice textarea{margin-top:10px;min-height:64px;resize:vertical;font-size:18px}
+.kbd{font-size:13px;color:var(--mute);margin:6px 0 0}
+</style>
+<section id="v-phrases" class="hide">
+ <div class="topics" id="topics" role="group" aria-label="Thèmes"></div>
+ <div class="card" id="exCard">
+  <div class="row" style="justify-content:space-between"><span class="tag" id="exTopic">Thème</span><span class="note" style="margin:0" id="exLvl"></span></div>
+  <p class="note" id="exInstr" style="font-size:15px">Écoute, puis dis cette phrase à voix haute :</p>
+  <h2 class="target" id="exEn"></h2>
+  <p style="margin:0" id="exFr"></p>
+  <p class="note" id="exPh"></p>
+  <div class="row" style="margin-top:12px">
+   <button type="button" id="exPlay">▶ Écouter</button><button type="button" id="exSlow">🐢 Lent</button><button type="button" id="exHide">Masquer</button>
+  </div>
+  <div class="voice" id="exVoice"></div>
+  <div class="row" style="margin-top:12px"><button class="btn" type="button" id="exCheck" style="flex:1">Corriger</button><button type="button" id="exSkip">Passer</button></div>
+  <p class="note" id="exStatus" aria-live="polite"></p>
+ </div>
+ <div id="exResult"></div>
+</section>
+
+<style>
+.dlist{display:grid;gap:10px;margin-top:14px}
+.ditem{display:grid;grid-template-columns:1fr auto;gap:4px 10px;text-align:left;padding:14px 16px;background:var(--card);border:1px solid var(--line);border-radius:18px}
+.ditem b{font-size:16px}.ditem small{color:var(--mute);font-size:13px;grid-column:1}
+.ditem .sc{grid-row:1/3;grid-column:2;align-self:center;font-weight:700;color:var(--sun)}
+.tierh{margin:18px 0 0;font-size:15px;color:var(--mute);font-weight:500}
+.chat{display:grid;gap:10px;margin-top:14px}
+.bub{max-width:88%;padding:12px 14px;border-radius:18px;font-size:17px}
+.bub.them{background:var(--soft);border-bottom-left-radius:6px;justify-self:start}
+.bub.me{background:var(--plum);color:#fff;border-bottom-right-radius:6px;justify-self:end}
+.bub .tr{font-size:14px;opacity:.8;margin-top:4px}
+.bub .acts{display:flex;gap:6px;margin-top:6px}
+.bub .acts button{min-height:36px;padding:4px 10px;font-size:13px;background:rgba(127,127,127,.15)}
+.fb{justify-self:end;max-width:92%;border:1.5px solid var(--line);border-radius:16px;padding:10px 12px;font-size:15px;background:var(--card)}
+.fb .s{font-weight:700}
+.task{background:var(--gold);color:var(--plum);border-radius:16px;padding:12px 14px;font-weight:500}
+.sugg{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.sugg button{text-align:left;min-height:44px;font-size:15px}
+.sugg button small{display:block;opacity:.75;font-size:13px}
+</style>
+<section id="v-dialogues" class="hide">
+ <div id="dPick">
+  <div class="card" id="genBox">
+   <h3 style="font-size:18px">Créer un dialogue sur mesure</h3>
+   <p class="note">Décris une scène de ta vie, Claude écrit le dialogue à ton niveau. (En ligne)</p>
+   <div class="row" style="margin-top:8px"><input id="genScene" placeholder="Ex. : je demande de l'aide à mon prof après le cours"><button class="btn" type="button" id="genGo">Créer</button></div>
+   <p class="note" id="genStatus" aria-live="polite"></p>
+  </div>
+  <div id="dList"></div>
+ </div>
+ <div id="dRun" class="hide">
+  <div class="row" style="justify-content:space-between;margin-top:14px"><button type="button" id="dBack">← Dialogues</button><span class="tag" id="dTitle"></span></div>
+  <p class="note" id="dScene"></p>
+  <div class="chat" id="dChat"></div>
+  <div class="card" id="dInput">
+   <div class="task" id="dTask"></div>
+   <div class="voice" id="dVoice"></div>
+   <div class="row" style="margin-top:10px"><button class="btn" type="button" id="dSend" style="flex:1">Envoyer</button><button type="button" id="dHelp">Aide</button></div>
+   <p class="note" id="dStatus" aria-live="polite"></p>
+  </div>
+ </div>
+</section>
+
+<section id="v-talk" class="hide">
+ <div id="tPick">
+  <div class="card">
+   <h3 style="font-size:20px">Conversation libre</h3>
+   <p class="note" style="font-size:15px">Claude joue un Américain dans la scène que tu choisis. Il te répond vraiment, corrige chaque phrase et te propose quoi dire si tu bloques.</p>
+   <div class="row" id="tScenes" style="margin-top:12px"></div>
+   <input id="tCustom" placeholder="Ou décris ta propre scène" style="margin-top:10px">
+   <button class="btn" type="button" id="tStart" style="width:100%;margin-top:10px">Commencer la conversation</button>
+   <p class="note" id="tOffline"></p>
+  </div>
+ </div>
+ <div id="tRun" class="hide">
+  <div class="row" style="justify-content:space-between;margin-top:14px"><button type="button" id="tEnd">Terminer</button><span class="tag" id="tTitle"></span></div>
+  <div class="chat" id="tChat"></div>
+  <div class="card">
+   <div class="voice" id="tVoice"></div>
+   <div class="row" style="margin-top:10px"><button class="btn" type="button" id="tSend" style="flex:1">Envoyer</button></div>
+   <p class="note" id="tStatus" aria-live="polite"></p>
+  </div>
+ </div>
+</section>
+
+<style>
+.res .head{display:flex;gap:14px;align-items:center}
+.res .score{flex:none;white-space:nowrap;font-size:46px;font-weight:700;line-height:1}
+.res .score small{font-size:16px;color:var(--mute);font-weight:500}
+.res h4{font-size:16px;margin:16px 0 6px}
+.box{border:1px solid var(--line);border-radius:14px;padding:12px;margin-top:8px}
+.box .l{font-size:13px;color:var(--mute)}
+.box p{margin:2px 0 0;font-size:18px}
+.good{color:var(--ok)}.wrong{color:var(--bad);text-decoration:line-through}
+.mist{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.mist li{border-left:4px solid var(--sun);padding:2px 0 2px 12px}
+.words{display:flex;flex-wrap:wrap;gap:8px}
+.w{border:1px solid var(--line);border-radius:12px;padding:8px 10px;display:grid;gap:1px}
+.w .en{font-weight:600;font-size:17px}.w .fr{font-size:13px}
+.w .ro{font-size:11px;background:var(--plum);color:#fff;border-radius:6px;padding:0 6px;justify-self:start}
+.logic{background:var(--soft);border-radius:14px;padding:12px 14px;margin:0;font-size:16px}
+</style>
+
+<style>
+.plist{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.plist li{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line);padding-bottom:6px;font-size:15px}
+.plist li span:last-child{flex:none;font-weight:600}
+.seg{display:flex;gap:6px}.seg button{flex:1}
+.seg button[aria-pressed=true]{background:var(--plum);color:#fff}
+</style>
+<section id="v-progress" class="hide">
+ <div class="card">
+  <h3 style="font-size:20px" id="pLevel">Niveau 1</h3>
+  <p class="note" id="pStage"></p>
+  <div class="bar"><i id="pBar"></i></div>
+  <div class="stats" style="margin-top:12px">
+   <div class="stat"><b id="pDone">0</b><span>phrases dites</span></div>
+   <div class="stat"><b id="pDlg">0</b><span>dialogues finis</span></div>
+   <div class="stat"><b id="pAvg">–</b><span>moyenne récente</span></div>
+  </div>
+ </div>
+ <div class="card"><h3 style="font-size:18px">Tes points à travailler</h3><ul class="plist" id="pMist" style="margin-top:10px"></ul></div>
+ <div class="card"><h3 style="font-size:18px">Dernières phrases</h3><ul class="plist" id="pHist" style="margin-top:10px"></ul></div>
+ <div class="card">
+  <h3 style="font-size:18px">Réglages</h3>
+  <label class="note" for="setName" style="display:block;margin-top:12px">Ton prénom (utilisé dans les dialogues)</label>
+  <input id="setName" placeholder="Ton prénom" autocomplete="given-name">
+  <p class="note" style="margin-top:12px">Objectif de phrases par jour</p>
+  <div class="seg" id="setGoal"></div>
+  <p class="note" style="margin-top:12px">Vitesse de la voix</p>
+  <div class="seg" id="setRate"></div>
+ </div>
+ <div class="card">
+  <h3 style="font-size:18px">Transférer ma progression</h3>
+  <p class="note">La version Claude et la version hors ligne gardent chacune leur progression. Copie ton code ici, puis colle-le dans l'autre version.</p>
+  <div class="row" style="margin-top:10px"><button type="button" id="exportBtn">Copier mon code</button></div>
+  <textarea id="xfer" rows="3" placeholder="Colle ici un code de progression" style="margin-top:10px"></textarea>
+  <div class="row" style="margin-top:8px"><button class="btn" type="button" id="importBtn">Importer ce code</button></div>
+  <p class="note" id="xferMsg" aria-live="polite"></p>
+ </div>
+ <div class="card">
+  <h3 style="font-size:18px">Les deux versions</h3>
+  <p class="note" id="verInfo" style="font-size:14px"></p>
+  <p class="note"><a href="https://claude.ai/artifact/BTaxpM2UbYFm3xNECEMcSP" style="color:var(--sun)">Ouvrir la version intelligente dans Claude</a></p>
+  <div class="row" style="margin-top:12px"><button type="button" id="resetBtn">Remettre à zéro</button></div>
+  <div id="resetAsk" class="hide"><p class="note">Tout effacer (niveau, série, historique) ?</p><div class="row"><button class="btn" type="button" id="resetYes">Oui, effacer</button><button type="button" id="resetNo">Annuler</button></div></div>
+ </div>
+</section>
+</main>
+
+<style>
+nav.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(5,minmax(0,1fr));z-index:10}
+nav.tabs button{background:none;min-height:56px;padding:4px 2px;display:grid;justify-items:center;gap:2px;font-size:12px;color:var(--mute);border-radius:12px}
+nav.tabs button svg{width:24px;height:24px}
+nav.tabs button[aria-current=page]{color:var(--sun);font-weight:600}
+</style>
+<nav class="tabs" aria-label="Navigation">
+ <button type="button" data-go="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 18h18M6 18a6 6 0 0 1 12 0M12 5v3M4.5 10.5l2 1.5M19.5 10.5l-2 1.5"/></svg>Accueil</button>
+ <button type="button" data-go="phrases"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>Phrases</button>
+ <button type="button" data-go="dialogues"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 5h10v7H8l-4 3zM10 15h6l4 3v-9h-3"/></svg>Dialogues</button>
+ <button type="button" data-go="talk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><path d="M8.5 10h.01M15.5 10h.01M8.5 14.5a5 5 0 0 0 7 0"/></svg>Parler</button>
+ <button type="button" data-go="progress"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20V14M10 20V9M16 20V12M22 20V4"/></svg>Progrès</button>
+</nav>
+
+<script src="content.js"></script>
+<script>
+{
+/* ---------- utilitaires ---------- */
+const $=id=>document.getElementById(id);
+function h(tag,props,...kids){const e=document.createElement(tag);if(props)for(const k in props){if(k==="class")e.className=props[k];else if(k.startsWith("on"))e.addEventListener(k.slice(2),props[k]);else if(props[k]!=null)e.setAttribute(k,props[k])}for(const c of kids.flat()){if(c==null||c===false)continue;e.append(c.nodeType?c:document.createTextNode(String(c)))}return e}
+const set=(id,t)=>{$(id).textContent=t??""};
+const todayStr=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+const dayDiff=(a,b)=>Math.round((new Date(b+"T12:00:00")-new Date(a+"T12:00:00"))/864e5);
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+
+/* ---------- contenu ---------- */
+const TOPICS=window.RA_TOPICS||[],TNAME=Object.fromEntries(TOPICS);
+const PHRASES=(window.RA_PHRASES||[]).map((a,i)=>({id:"p"+i,tier:a[0],topic:a[1],en:a[2],fr:a[3],phon:a[4],logic:a[5]}));
+const DIALOGUES=window.RA_DIALOGUES||[];
+const PITFALLS=(window.RA_PITFALLS||[]).map(([r,w])=>[new RegExp(r,"i"),w]);
+const STAGES=[[1,"Premiers pas","A0"],[4,"Débutant","A1"],[7,"Élémentaire","A2"],[11,"Intermédiaire","B1"],[16,"Avancé","B2"],[23,"Aisance","C1"],[31,"Maîtrise","C2"]];
+
+/* ---------- état ---------- */
+const st={name:"",xp:0,streak:0,best:0,lastDay:"",fallen:false,today:{d:"",n:0},goal:5,rate:0.9,topic:"all",hist:[],mistakes:[],recent:[],seen:{},dlg:{},done:0,ex:null,view:"home"};
+const KEYS=Object.keys(st).filter(k=>k!=="view");
+let dict=null,tts=null,sample=null,docRef=null,busy=false;
+
+function nm(s){return String(s??"").replace(/Karim/g,st.name||"Karim")}
+function needFor(L){return 40+20*(L-1)}
+function levelInfo(){let L=1,x=st.xp;while(x>=needFor(L)){x-=needFor(L);L++}const sg=[...STAGES].reverse().find(s=>L>=s[0]);return{L,into:x,need:needFor(L),stage:sg[1],cefr:sg[2]}}
+function tierFor(){const {L}=levelInfo();let t=L<=3?1:L<=6?2:L<=10?3:L<=15?4:5;const r=st.recent.slice(0,5);if(r.length>=3){const a=r.reduce((s,x)=>s+x,0)/r.length;if(a<50)t=Math.max(1,t-1);else if(a>=92&&Math.random()<.35)t=Math.min(5,t+1)}return t}
+function avg(){const r=st.recent.slice(0,20);return r.length?Math.round(r.reduce((s,x)=>s+x,0)/r.length):null}
+
+/* ---------- sauvegarde ---------- */
+const pick=()=>Object.fromEntries(KEYS.map(k=>[k,st[k]]));
+function load(o){if(!o||typeof o!=="object")return;for(const k of KEYS)if(o[k]!==undefined)st[k]=JSON.parse(JSON.stringify(o[k]))}
+let saveT=null;
+function save(){try{localStorage.setItem("rise-again-v1",JSON.stringify(pick()))}catch{}if(docRef){clearTimeout(saveT);saveT=setTimeout(()=>docRef.set(pick()).catch(()=>{}),700)}}
+try{load(JSON.parse(localStorage.getItem("rise-again-v1")||"null"))}catch{}
+
+/* ---------- série de jours (résilience) ---------- */
+function touchDay(){const t=todayStr();if(st.today.d!==t)st.today={d:t,n:0};}
+function checkStreak(){const t=todayStr();if(st.lastDay&&st.lastDay!==t&&dayDiff(st.lastDay,t)>1&&st.streak>0){st.fallen=true;st.streak=0}touchDay()}
+function practiced(){const t=todayStr();touchDay();st.today.n++;if(st.lastDay!==t){st.streak=(st.lastDay&&dayDiff(st.lastDay,t)===1)?st.streak+1:1;st.lastDay=t;st.best=Math.max(st.best,st.streak)}}
+
+/* ---------- voix : écouter ---------- */
+let enVoice=null;
+function pickVoice(){try{const v=speechSynthesis.getVoices();enVoice=v.find(x=>/en[-_]US/i.test(x.lang)&&/google|natural|samantha/i.test(x.name))||v.find(x=>/en[-_]US/i.test(x.lang))||v.find(x=>/^en/i.test(x.lang))||null}catch{}}
+try{pickVoice();speechSynthesis.onvoiceschanged=pickVoice}catch{}
+async function speak(text,slow){
+ const rate=slow?0.7:st.rate;
+ if(tts){try{await tts.speak(text,{language:"en",rate});return}catch(e){if(e?.code==="busy"||e?.code==="rate_limited")return}}
+ try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang="en-US";if(enVoice)u.voice=enVoice;u.rate=rate;speechSynthesis.speak(u)}catch{}
+}
+
+/* ---------- voix : parler ---------- */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+const voices=[];
+function makeVoice(box,placeholder){
+ const ta=h("textarea",{placeholder:placeholder||"Ta phrase en anglais…",rows:"2",autocapitalize:"sentences",spellcheck:"false",lang:"en"});
+ const lab=h("span",{},"Appuie et parle en anglais");
+ const mic=h("button",{type:"button",class:"mic hide"},h("span",{"aria-hidden":"true"},"🎤"),lab);
+ const tip=h("p",{class:"kbd"},"Astuce : touche 🎤 sur le clavier de ton téléphone pour dicter (choisis l'anglais dans le clavier).");
+ box.replaceChildren(mic,ta,tip);
+ const v={ta,mic,lab,live:false,rec:null,get:()=>ta.value.trim(),clear:()=>{ta.value=""},stop:async()=>{if(v.live){try{if(v.rec)v.rec.stop();else await dict.stop()}catch{}}}};
+ mic.onclick=()=>toggleMic(v);
+ voices.push(v);refreshMic(v);return v;
+}
+function refreshMic(v){const ok=!!dict||!!SR&&!window.claude;v.mic.classList.toggle("hide",!ok);v.ta.previousSibling;}
+function setLive(v,on){v.live=on;v.mic.classList.toggle("live",on);v.lab.textContent=on?"Je t'écoute… appuie pour finir":"Appuie et parle en anglais"}
+function toggleMic(v){
+ if(v.live){v.stop();return}
+ try{tts?.stop?.();speechSynthesis.cancel()}catch{}
+ const base=v.ta.value.trim();
+ if(dict){
+  activeVoice=v;
+  dict.start().catch(e=>{setLive(v,false);if((e?.code||e)==="not_granted"){dict=null;voices.forEach(refreshMic)}});
+  return;
+ }
+ if(SR){
+  const r=new SR();r.lang="en-US";r.interimResults=true;r.continuous=false;v.rec=r;
+  r.onresult=ev=>{let t="";for(const x of ev.results)t+=x[0].transcript;v.ta.value=(base+" "+t).trim()};
+  r.onerror=ev=>{setLive(v,false);if(ev.error==="network")v.ta.placeholder="Pas de connexion pour le micro : utilise le 🎤 du clavier.";else if(ev.error==="not-allowed")v.ta.placeholder="Micro refusé : utilise le 🎤 du clavier."};
+  r.onend=()=>{setLive(v,false);v.rec=null};
+  try{r.start();setLive(v,true)}catch{setLive(v,false)}
+ }
+}
+let activeVoice=null;
+function wireDict(){
+ let base="";
+ dict.onPartial(({text})=>{if(activeVoice)activeVoice.ta.value=(base+" "+text).trim()});
+ dict.onFinal(({text})=>{base=(base+" "+text).trim();if(activeVoice)activeVoice.ta.value=base});
+ dict.onState(({state})=>{if(!activeVoice)return;if(state==="listening"){base=activeVoice.ta.value.trim();setLive(activeVoice,true)}else setLive(activeVoice,false)});
+}
+
+/* ---------- correction hors ligne ---------- */
+const NUM={"0":"zero","1":"one","2":"two","3":"three","4":"four","5":"five","6":"six","7":"seven","8":"eight","9":"nine","10":"ten","11":"eleven","12":"twelve","20":"twenty","22":"twenty two","50":"fifty"};
+const CONTR=[["i'm","i am"],["you're","you are"],["we're","we are"],["they're","they are"],["it's","it is"],["that's","that is"],["what's","what is"],["there's","there is"],["he's","he is"],["she's","she is"],["let's","let us"],["don't","do not"],["doesn't","does not"],["didn't","did not"],["isn't","is not"],["wasn't","was not"],["aren't","are not"],["can't","can not"],["cannot","can not"],["won't","will not"],["i'll","i will"],["we'll","we will"],["you'll","you will"],["i'd","i would"],["we'd","we would"],["i've","i have"],["we've","we have"],["gonna","going to"],["wanna","want to"],["yeah","yes"],["yep","yes"],["okay","ok"],["thx","thanks"]];
+function norm(s){let t=" "+String(s).toLowerCase().replace(/[’‘`]/g,"'").replace(/-/g," ").replace(/[^a-z0-9' ]/g," ")+" ";for(const [a,b] of CONTR)t=t.split(" "+a+" ").join(" "+b+" ");t=t.replace(/'s\b/g," s").replace(/'/g,"");return t.split(/\s+/).filter(Boolean).map(w=>NUM[w]||w).join(" ").split(" ").filter(Boolean)}
+function lcs(a,b){const m=a.length,n=b.length,d=Array.from({length:m+1},()=>new Array(n+1).fill(0));for(let i=m-1;i>=0;i--)for(let j=n-1;j>=0;j--)d[i][j]=a[i]===b[j]?d[i+1][j+1]+1:Math.max(d[i+1][j],d[i][j+1]);const ma=new Set(),mb=new Set();let i=0,j=0;while(i<m&&j<n){if(a[i]===b[j]){ma.add(i);mb.add(j);i++;j++}else if(d[i+1][j]>=d[i][j+1])i++;else j++}return{len:d[0][0],ma,mb}}
+function localCorrect(said,answers,logic){
+ const A=norm(said);let best=null;
+ for(const ans of answers){const B=norm(ans);const r=lcs(A,B);const score=Math.round(200*r.len/Math.max(1,A.length+B.length));if(!best||score>best.score)best={score,ans,A,B,r}}
+ const mistakes=[];const low=String(said).toLowerCase().replace(/[’]/g,"'");
+ for(const [re,why] of PITFALLS)if(re.test(low))mistakes.push({wrong:"",right:"",why_fr:why});
+ if(best.score<95){
+  const miss=best.B.filter((_,j)=>!best.r.mb.has(j)),extra=best.A.filter((_,i)=>!best.r.ma.has(i));
+  if(miss.length)mistakes.push({wrong:"",right:miss.join(" "),why_fr:"Ces mots manquent dans ta phrase (ou le micro ne les a pas entendus)."});
+  if(extra.length)mistakes.push({wrong:extra.join(" "),right:"",why_fr:"Ces mots ne sont pas dans la réponse attendue. Vérifie-les, ou ta prononciation si le micro a mal compris."});
+ }
+ const score=Math.max(0,best.score-(mistakes.length&&best.score>=95?10:0));
+ return{score,verdict_fr:score>=90?"Excellent !":score>=75?"Très bien, presque parfait.":score>=50?"Bon début, on corrige ensemble.":"Pas grave, on recommence : c'est comme ça qu'on progresse.",corrected:best.ans,natural:"",mistakes,logic_fr:logic||"",words:[],pronunciation_fr:score<75?"Parle lentement et articule bien la fin des mots (les s, les t, les d) : c'est souvent là que le micro se trompe.":"",local:true};
+}
+
+/* ---------- Claude ---------- */
+function lvlText(){const i=levelInfo();return`niveau ${i.L} de l'application (${i.stage}, environ CECRL ${i.cefr}), moyenne récente ${avg()??"inconnue"}/100`}
+const EVAL_FORMAT=`Réponds UNIQUEMENT avec ce JSON :
+{"score": entier 0-100 (sens, grammaire, naturel, prononciation probable),
+"verdict_fr": "encouragement court et sincère",
+"corrected": "la phrase anglaise correcte la plus proche de ce que l'élève voulait dire",
+"natural": "comment un Américain le dirait naturellement à l'oral (peut être identique)",
+"mistakes": [{"wrong":"ce qu'il a dit","right":"la bonne forme","why_fr":"pourquoi, en 1-2 phrases simples"}] (vide si parfait),
+"logic_fr": "la logique de la phrase correcte : ordre des mots, temps utilisé, comparaison avec le français, 2-4 phrases simples",
+"words": [{"en":"mot ou groupe de mots","fr":"traduction","role":"sujet|verbe|complément|article|question|politesse|lieu|temps|adjectif|expression|autre"}],
+"pronunciation_fr": "une astuce de prononciation concrète pour un francophone, avec une écriture approchée à la française"}`;
+const RULES=`L'élève est francophone, il veut parler comme les Américains au quotidien. Explique tout en français très simple, phrases courtes, jargon expliqué (ex. « sujet = qui fait l'action »). La phrase vient d'une reconnaissance vocale ou de la dictée du clavier : un mot remplacé par un mot qui sonne pareil (tree/three, sheep/ship) est sans doute une erreur de prononciation, explique comment bien le dire. Ignore ponctuation et majuscules.`;
+async function ask(prompt,tier){return sample.json(prompt,{modelTier:tier||"default",cache:false})}
+
+/* ---------- affichage d'une correction ---------- */
+function resultCard(r,said,opts={}){
+ const ms=r.mistakes||[],ws=r.words||[];
+ const right=r.corrected||"";
+ return h("div",{class:"card res"},
+  h("div",{class:"head"},h("div",{class:"score"},String(r.score),h("small",{},"/100")),h("div",{},h("b",{},r.verdict_fr||""),opts.level?h("p",{class:"note"},opts.level):null)),
+  h("div",{class:"box"},h("span",{class:"l"},"Ce que tu as dit"),h("p",{},said)),
+  h("div",{class:"box"},h("span",{class:"l"},"La bonne phrase"),h("p",{class:"good"},right),h("div",{class:"row",style:"margin-top:6px"},h("button",{type:"button",onclick:()=>speak(right)},"▶ Écouter"),h("button",{type:"button",onclick:()=>speak(right,true)},"🐢 Lent"))),
+  r.natural&&norm(r.natural).join(" ")!==norm(right).join(" ")?h("div",{class:"box"},h("span",{class:"l"},"Comme un Américain le dirait"),h("p",{},r.natural),h("div",{class:"row",style:"margin-top:6px"},h("button",{type:"button",onclick:()=>speak(r.natural)},"▶ Écouter"))):null,
+  ms.length?[h("h4",{},"Tes erreurs, expliquées"),h("ul",{class:"mist"},ms.map(m=>h("li",{},(m.wrong||m.right)?h("div",{style:"font-weight:600"},m.wrong?h("span",{class:"wrong"},m.wrong):null,m.wrong&&m.right?"  →  ":null,m.right?h("span",{class:"good"},m.right):null):null,h("div",{},m.why_fr||""))))]:null,
+  r.logic_fr?[h("h4",{},"La logique de la phrase"),h("p",{class:"logic"},r.logic_fr)]:null,
+  ws.length?[h("h4",{},"Mot à mot"),h("div",{class:"words"},ws.map(w=>h("div",{class:"w"},h("span",{class:"en"},w.en),h("span",{class:"fr"},w.fr),h("span",{class:"ro"},w.role))))]:null,
+  r.pronunciation_fr?[h("h4",{},"Astuce prononciation"),h("p",{class:"logic"},r.pronunciation_fr)]:null,
+  r.local?h("p",{class:"note"},"Correction hors ligne : je compare ta phrase à la réponse attendue. Dans la version Claude, la correction comprend n'importe quelle phrase."):null,
+  opts.actions?h("div",{class:"row",style:"margin-top:16px"},opts.actions):null
+ );
+}
+
+/* ---------- progression ---------- */
+function award(score,label,id){
+ const before=levelInfo().L;
+ st.xp+=Math.round(score/10)+(score>=80?5:0);st.done++;
+ st.recent.unshift(score);st.recent=st.recent.slice(0,30);
+ st.hist.unshift({en:label,s:score});st.hist=st.hist.slice(0,30);
+ if(id){const s=st.seen[id]||{n:0,b:0};s.n++;s.b=Math.max(s.b,score);s.t=Date.now();st.seen[id]=s}
+ practiced();
+ const after=levelInfo().L;save();renderHome();
+ if(after>before)return`Bravo ! Tu passes au niveau ${after}. Les leçons deviennent un peu plus riches.`;
+ const i=levelInfo();return`+${Math.round(score/10)+(score>=80?5:0)} XP · encore ${i.need-i.into} XP pour le niveau ${i.L+1}`;
+}
+function addMistakes(r){for(const m of r.mistakes||[]){const t=m.wrong&&m.right?`${m.wrong} → ${m.right}`:(m.why_fr||"").slice(0,90);if(t&&!st.mistakes.includes(t))st.mistakes.unshift(t)}st.mistakes=st.mistakes.slice(0,15)}
+
+/* ---------- navigation ---------- */
+function go(v){st.view=v;for(const s of["home","phrases","dialogues","talk","progress"])$("v-"+s).classList.toggle("hide",s!==v);document.querySelectorAll("nav.tabs button").forEach(b=>b.toggleAttribute("aria-current",b.dataset.go===v)&&b.setAttribute("aria-current","page"));$("top").classList.toggle("hide",v!=="home");
+ if(v==="phrases"&&!st.ex)nextPhrase();if(v==="phrases")renderEx();if(v==="dialogues")renderDList();if(v==="talk")renderTalkPick();if(v==="progress")renderProgress();window.scrollTo(0,0);save()}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(b)go(b.dataset.go)});
+
+/* ---------- accueil ---------- */
+function renderHome(){
+ const i=levelInfo();checkStreak();
+ set("hello",st.name?`Rise again, ${st.name}.`:"Rise again.");
+ set("sStreak",st.streak);set("sLevel",i.L);set("sStage",i.stage);set("sToday",`${st.today.n}/${st.goal}`);
+ set("lvlLine",`Niveau ${i.L} · ${i.stage} (${i.cefr})`);set("xpLine",`${i.into} / ${i.need} XP`);$("xpBar").style.width=Math.round(100*i.into/i.need)+"%";
+ set("resMsg",st.fallen&&st.today.n===0?"Tu as manqué un jour ? Ce n'est pas grave. Le plus important, c'est de te relever aujourd'hui.":st.today.n>=st.goal?"Objectif du jour atteint. Chaque jour compte, bravo pour ta constance.":`Encore ${Math.max(0,st.goal-st.today.n)} phrase(s) pour ton objectif du jour.`);
+ if(st.today.n>0)st.fallen=false;
+ const d=dailyPhrase();set("dEn",d.en);set("dFr",d.fr);set("dPh",`« ${d.phon} »  ·  ${d.logic}`);
+ const t=tierFor();const rec=DIALOGUES.filter(x=>x.tier<=t).filter(x=>!st.dlg[x.id]);set("dlgHint",rec.length?`Suggestion : ${rec[0].title}`:"Une vraie scène, réplique par réplique");
+}
+function dailyPhrase(){const t=Math.min(5,tierFor());const pool=PHRASES.filter(p=>p.tier<=t+1&&p.tier>=Math.max(1,t-1));const d=new Date(todayStr()+"T12:00:00");const n=Math.floor(d/864e5);return pool[n%pool.length]||PHRASES[0]}
+$("dPlay").onclick=()=>speak(dailyPhrase().en);
+
+/* ---------- phrases ---------- */
+const exVoice=makeVoice($("exVoice"));
+let exHidden=false;
+function renderTopics(){$("topics").replaceChildren(h("button",{type:"button",class:"chip","aria-pressed":String(st.topic==="all"),onclick:()=>{st.topic="all";renderTopics();nextPhrase()}},"Tous les thèmes"),...TOPICS.map(([k,l])=>h("button",{type:"button",class:"chip","aria-pressed":String(st.topic===k),onclick:()=>{st.topic=k;renderTopics();nextPhrase()}},l)))}
+function builtinPhrase(){
+ const t=tierFor();let pool=PHRASES.filter(p=>(st.topic==="all"||p.topic===st.topic));
+ const review=pool.filter(p=>st.seen[p.id]&&st.seen[p.id].b<70&&Date.now()-st.seen[p.id].t>3*60e3);
+ if(review.length&&Math.random()<.3)return{...rnd(review),review:true};
+ let fresh=pool.filter(p=>p.tier===t&&!st.seen[p.id]);
+ if(!fresh.length)fresh=pool.filter(p=>p.tier<=t+1&&p.tier>=t-1&&!st.seen[p.id]);
+ if(!fresh.length)fresh=pool.filter(p=>!st.seen[p.id]);
+ if(!fresh.length)fresh=pool.filter(p=>Math.abs(p.tier-t)<=1);
+ if(!fresh.length)fresh=pool;
+ return rnd(fresh);
+}
+async function nextPhrase(){
+ if(busy)return;$("exResult").replaceChildren();exVoice.clear();
+ const builtin=builtinPhrase();
+ const useClaude=sample&&(!builtin||st.seen[builtin.id]||Math.random()<.5);
+ if(!useClaude){st.ex={...builtin,mode:"repeat"};renderEx();save();return}
+ busy=true;set("exStatus","Je prépare une phrase pour ton niveau…");
+ const topic=st.topic==="all"?rnd(TOPICS)[1]:TNAME[st.topic];
+ const mode=levelInfo().L<=3?"repeat":Math.random()<.5?"repeat":"translate";
+ try{
+  const e=await ask(`Tu crées UNE phrase d'entraînement à l'anglais ORAL américain, comme on parle vraiment au quotidien aux États-Unis.
+Élève : ${lvlText()}. Vise juste un peu au-dessus de son niveau. Niveaux bas = 3 à 6 mots, présent ; plus haut = temps variés, expressions idiomatiques, phrases plus longues ; très haut = nuances et argot.
+Thème : ${topic}. Type : ${mode} ("repeat" = il répète la phrase anglaise, "translate" = on lui montre le français et il le dit en anglais).
+Ne répète pas : ${JSON.stringify(st.hist.slice(0,12).map(x=>x.en))}
+Réutilise si possible ses erreurs récentes : ${JSON.stringify(st.mistakes.slice(0,5))}
+Réponds UNIQUEMENT avec ce JSON : {"en":"phrase anglaise naturelle","fr":"traduction française naturelle","phon":"prononciation approchée écrite à la française","logic":"logique de la phrase en 1-2 phrases simples en français","topic":"${topic}"}`,"quick");
+  if(!e?.en)throw 0;st.ex={id:null,tier:tierFor(),topic:null,topicName:e.topic||topic,en:e.en,fr:e.fr,phon:e.phon,logic:e.logic,mode,ai:true};
+ }catch(err){if(err?.code==="not_granted")sample=null;st.ex={...builtin,mode:"repeat"}}
+ busy=false;set("exStatus","");renderEx();save();
+}
+function renderEx(){
+ const e=st.ex;if(!e)return;const tr=e.mode==="translate";exHidden=false;
+ set("exTopic",(e.review?"Révision · ":"")+(e.topicName||TNAME[e.topic]||"Phrase"));set("exLvl",`Palier ${e.tier||tierFor()}`+(e.ai?" · créée pour toi":""));
+ set("exInstr",tr?"Dis cette phrase en anglais, à voix haute :":"Écoute, puis dis cette phrase à voix haute :");
+ set("exEn",nm(tr?e.fr:e.en));set("exFr",tr?"":nm(e.fr));set("exPh",tr?"":`Prononciation : « ${e.phon||""} »`);
+ set("exHide",tr?"Voir la réponse":"Masquer");$("exPlay").classList.toggle("hide",tr);$("exSlow").classList.toggle("hide",tr);
+}
+$("exPlay").onclick=()=>speak(nm(st.ex.en));$("exSlow").onclick=()=>speak(nm(st.ex.en),true);
+$("exHide").onclick=()=>{const e=st.ex,tr=e.mode==="translate";exHidden=!exHidden;
+ if(tr){set("exFr",exHidden?`Réponse : ${nm(e.en)}`:"");set("exPh",exHidden?`« ${e.phon||""} »`:"");set("exHide",exHidden?"Cacher la réponse":"Voir la réponse")}
+ else{set("exEn",exHidden?"• • •":nm(e.en));set("exHide",exHidden?"Montrer":"Masquer")}};
+$("exSkip").onclick=nextPhrase;
+$("exCheck").onclick=async()=>{
+ if(busy)return;await exVoice.stop();const said=exVoice.get();
+ if(!said){set("exStatus","Dis ou écris d'abord ta phrase.");return}
+ const e=st.ex,target=nm(e.en);let r;busy=true;set("exStatus","Je corrige…");
+ if(sample){try{r=await ask(`Tu es un coach d'anglais américain bienveillant. ${RULES}
+Élève : ${lvlText()}.
+Exercice : ${e.mode==="translate"?`dire en anglais la phrase française « ${nm(e.fr)} »`:`répéter « ${target} »`}. Réponse attendue : « ${target} ». Pour une traduction, toute version correcte et naturelle est acceptée.
+L'élève a dit : ${JSON.stringify(said)}
+${EVAL_FORMAT}`)}catch(err){if(err?.code==="not_granted")sample=null}}
+ if(!r||typeof r.score!=="number")r=localCorrect(said,[target],e.logic);
+ r.score=Math.max(0,Math.min(100,Math.round(r.score)));if(!r.logic_fr)r.logic_fr=e.logic;
+ busy=false;set("exStatus","");addMistakes(r);
+ const msg=award(r.score,r.corrected||target,e.id);
+ $("exResult").replaceChildren(resultCard(r,said,{level:msg,actions:[h("button",{class:"btn",type:"button",onclick:()=>{nextPhrase();$("exCard").scrollIntoView({behavior:"smooth"})}},"Phrase suivante →"),h("button",{type:"button",onclick:()=>{exVoice.clear();$("exResult").replaceChildren();$("exCard").scrollIntoView({behavior:"smooth"})}},"Réessayer")]}));
+ $("exResult").scrollIntoView({behavior:"smooth",block:"start"});
+};
+
+/* ---------- dialogues guidés ---------- */
+const dVoice=makeVoice($("dVoice"),"Ta réplique en anglais…");
+let D=null;
+const customDlgs=[];
+function renderDList(){
+ $("genBox").classList.toggle("hide",!sample);
+ const t=tierFor();const all=[...customDlgs,...DIALOGUES];
+ const names=["","Palier 1 · Premiers échanges","Palier 2 · Situations simples","Palier 3 · Vie quotidienne","Palier 4 · Vraies conversations","Palier 5 · Aisance"];
+ const box=[];
+ if(customDlgs.length)box.push(h("h3",{class:"tierh"},"Créés pour toi"),h("div",{class:"dlist"},customDlgs.map(item)));
+ for(let k=1;k<=5;k++){const ds=DIALOGUES.filter(x=>x.tier===k);if(!ds.length)continue;box.push(h("h3",{class:"tierh"},names[k]+(k===t?"  ← ton niveau":"")),h("div",{class:"dlist"},ds.map(item)))}
+ $("dList").replaceChildren(...box);
+ function item(d){const b=st.dlg[d.id];return h("button",{type:"button",class:"ditem",onclick:()=>startDlg(d)},h("b",{},d.title),h("small",{},`${d.who} · ${TNAME[d.topic]||d.topic||""}`),h("span",{class:"sc"},b!=null?b+"/100":"→"))}
+}
+function startDlg(d){D={d,i:0,scores:[]};$("dPick").classList.add("hide");$("dRun").classList.remove("hide");set("dTitle",d.title);set("dScene",`${d.scene} Tu parles avec : ${d.who}.`);$("dChat").replaceChildren();$("dInput").classList.remove("hide");turn();window.scrollTo(0,0)}
+function themBubble(chat,en,fr){const tr=h("div",{class:"tr hide"},fr||"");const b=h("div",{class:"bub them"},h("div",{},en),tr,h("div",{class:"acts"},h("button",{type:"button",onclick:()=>speak(en)},"▶"),h("button",{type:"button",onclick:()=>speak(en,true)},"🐢"),fr?h("button",{type:"button",onclick:()=>tr.classList.toggle("hide")},"Traduction"):null));chat.append(b);return b}
+function fbBox(r){return h("div",{class:"fb"},h("span",{class:"s",style:`color:${r.score>=75?"var(--ok)":"var(--bad)"}`},`${r.score}/100 · ${r.verdict_fr||""}`),r.corrected?h("div",{},"Correct : ",h("b",{},r.corrected)," ",h("button",{type:"button",style:"min-height:32px;padding:2px 8px;font-size:13px",onclick:()=>speak(r.corrected)},"▶")):null,r.natural&&r.natural!==r.corrected?h("div",{},"Comme un Américain : ",h("i",{},r.natural)):null,(r.mistakes||[]).slice(0,3).map(m=>h("div",{class:"note",style:"font-size:14px;color:inherit"},"• ",m.wrong&&m.right?`${m.wrong} → ${m.right} : `:"",m.why_fr||"")),r.logic_fr?h("div",{class:"note",style:"font-size:14px"},"Logique : "+r.logic_fr):null)}
+function turn(){
+ const t=D.d.turns[D.i];if(!t){endDlg();return}
+ const b=themBubble($("dChat"),nm(t.them),t.tfr);speak(nm(t.them));
+ set("dTask",`À toi : ${nm(t.you)}`);dVoice.clear();set("dStatus","");b.scrollIntoView({behavior:"smooth",block:"center"});
+}
+$("dHelp").onclick=()=>{const t=D?.d.turns[D.i];if(!t)return;set("dStatus",`Tu peux dire : ${nm(t.ans[0])}`);speak(nm(t.ans[0]),true)};
+$("dSend").onclick=async()=>{
+ if(busy||!D)return;await dVoice.stop();const said=dVoice.get();if(!said){set("dStatus","Dis ou écris ta réplique.");return}
+ const t=D.d.turns[D.i];const answers=t.ans.map(nm);busy=true;set("dStatus","Je vérifie…");
+ $("dChat").append(h("div",{class:"bub me"},said));
+ let r;
+ if(sample){try{r=await ask(`Tu es un coach d'anglais américain bienveillant. ${RULES}
+Élève : ${lvlText()}. Dialogue « ${D.d.title} » (${D.d.scene}). L'autre personne (${D.d.who}) vient de dire : « ${nm(t.them)} ».
+L'élève devait : ${nm(t.you)}. Exemples de bonnes réponses : ${JSON.stringify(answers)}. Toute réponse correcte, naturelle et adaptée est acceptée, même différente des exemples.
+L'élève a dit : ${JSON.stringify(said)}
+${EVAL_FORMAT}`)}catch(err){if(err?.code==="not_granted")sample=null}}
+ if(!r||typeof r.score!=="number")r=localCorrect(said,answers,t.logic);
+ r.score=Math.max(0,Math.min(100,Math.round(r.score)));if(!r.logic_fr)r.logic_fr=t.logic;
+ busy=false;set("dStatus","");addMistakes(r);D.scores.push(r.score);award(r.score,r.corrected||answers[0],null);
+ $("dChat").append(fbBox(r));
+ if(r.score<50){set("dStatus","Essaie encore une fois cette réplique, ou appuie sur Aide.");D.retry=(D.retry||0)+1;if(D.retry<2){dVoice.clear();return}}
+ D.retry=0;D.i++;setTimeout(turn,700);
+};
+function endDlg(){
+ const s=D.scores.length?Math.round(D.scores.reduce((a,b)=>a+b,0)/D.scores.length):0;
+ st.dlg[D.d.id]=Math.max(st.dlg[D.d.id]||0,s);save();
+ $("dInput").classList.add("hide");
+ $("dChat").append(h("div",{class:"card",style:"text-align:center"},h("h3",{},`Dialogue terminé : ${s}/100`),h("p",{class:"note",style:"font-size:15px"},s>=80?"Tu pourrais vraiment avoir cette conversation aux États-Unis.":"Refais-le demain : la deuxième fois est toujours plus facile."),h("div",{class:"row",style:"justify-content:center;margin-top:10px"},h("button",{class:"btn",type:"button",onclick:()=>startDlg(D.d)},"Recommencer"),h("button",{type:"button",onclick:backDlg},"Autres dialogues"))));
+}
+function backDlg(){D=null;$("dRun").classList.add("hide");$("dPick").classList.remove("hide");renderDList()}
+$("dBack").onclick=backDlg;
+$("genGo").onclick=async()=>{
+ const scene=$("genScene").value.trim();if(!scene){set("genStatus","Décris d'abord une scène.");return}if(!sample||busy)return;
+ busy=true;set("genStatus","Claude écrit ton dialogue…");
+ try{const d=await ask(`Écris un dialogue d'entraînement à l'anglais ORAL américain, réaliste, comme les gens parlent vraiment aux États-Unis (contractions, expressions courantes).
+Scène décrite par l'élève (francophone) : ${JSON.stringify(scene)}.
+Élève : ${lvlText()}. Adapte la longueur et la difficulté des répliques à ce niveau, juste un peu au-dessus. L'élève s'appelle ${st.name||"Karim"}.
+5 à 6 tours. Pour chaque tour : ce que dit l'autre personne, sa traduction, ce que l'élève doit exprimer (consigne en français), 2 à 4 bonnes réponses possibles (la 1re la plus naturelle), et la logique de la 1re réponse en français simple.
+Réponds UNIQUEMENT avec ce JSON : {"title":"titre court en français","who":"qui parle (ex. Mr. Lee, ton prof)","scene":"une phrase de contexte en français","turns":[{"them":"...","tfr":"...","you":"...","ans":["..."],"logic":"..."}]}`);
+  if(!d?.turns?.length)throw 0;d.id="c"+Date.now();d.tier=tierFor();d.topic="";customDlgs.unshift(d);set("genStatus","");$("genScene").value="";startDlg(d);
+ }catch(err){set("genStatus","Je n'ai pas pu créer le dialogue. Réessaie dans un instant.");if(err?.code==="not_granted")sample=null}
+ busy=false;
+};
+
+/* ---------- conversation libre ---------- */
+const SCENES=[["À la cafétéria avec un camarade de classe","Camarade de classe"],["Commander au restaurant","Restaurant"],["Faire connaissance à une soirée","Soirée"],["Discussion tech avec un développeur américain","Développeur"],["Entretien d'embauche pour un poste de développeur junior","Entretien"],["Demander de l'aide à un prof après le cours","Prof"],["Small talk avec un voisin américain","Voisin"],["À l'aéroport et à l'hôtel","Voyage"]];
+const tVoice=makeVoice($("tVoice"),"Réponds en anglais…");
+let T=null,tScene=SCENES[0][0];
+function renderTalkPick(){
+ $("tScenes").replaceChildren(...SCENES.map(([s,l])=>h("button",{type:"button",class:"chip","aria-pressed":String(s===tScene),onclick:()=>{tScene=s;$("tCustom").value="";renderTalkPick()}},l)));
+ $("tStart").disabled=!sample;
+ set("tOffline",sample?"":(window.claude?"Connexion à Claude en cours… Si rien ne se passe, vérifie ta connexion.":"La conversation libre a besoin d'internet et de Claude : ouvre la version Claude (onglet Progrès). Hors ligne, entraîne-toi avec les Dialogues guidés."));
+}
+function talkPrompt(userMsg){
+ const hist=T.msgs.map(m=>`${m.r==="them"?"Américain":"Élève"}: ${m.t}`).join("\n");
+ return `Tu joues un Américain sympathique dans cette scène : ${T.scene}. Tu parles comme un vrai Américain (naturel, contractions), mais adapté à l'élève : ${lvlText()}. Phrases courtes pour un débutant, plus riches quand le niveau monte. Pose une question à chaque réplique pour faire parler l'élève. ${RULES}
+Conversation jusqu'ici :
+${hist||"(début)"}
+${userMsg?`L'élève vient de dire : ${JSON.stringify(userMsg)}`:"Commence la conversation par une première réplique."}
+Réponds UNIQUEMENT avec ce JSON :
+{${userMsg?`"feedback":{"score":entier 0-100,"verdict_fr":"court","corrected":"sa phrase corrigée","natural":"comment un Américain le dirait","mistakes":[{"wrong":"","right":"","why_fr":""}],"logic_fr":"logique de la phrase corrigée en 1-2 phrases simples"},`:""}
+"reply_en":"ta réplique en anglais","reply_fr":"sa traduction","suggestions":[{"en":"une réponse possible simple","fr":"traduction"},{"en":"...","fr":"..."},{"en":"...","fr":"..."}]}`;
+}
+$("tStart").onclick=async()=>{
+ if(!sample||busy)return;T={scene:$("tCustom").value.trim()||tScene,msgs:[],scores:[]};
+ $("tPick").classList.add("hide");$("tRun").classList.remove("hide");set("tTitle",T.scene.length>34?T.scene.slice(0,32)+"…":T.scene);$("tChat").replaceChildren();tVoice.clear();
+ await talkStep(null);
+};
+async function talkStep(msg){
+ busy=true;$("tSend").disabled=true;set("tStatus",msg?"Il réfléchit…":"Il arrive…");
+ if(msg){$("tChat").append(h("div",{class:"bub me"},msg))}
+ let r=null;try{r=await ask(talkPrompt(msg))}catch(err){if(err?.code==="not_granted")sample=null;set("tStatus","La connexion a échoué. Réessaie d'envoyer.");if(msg)T.retry=msg}
+ busy=false;$("tSend").disabled=false;if(!r)return;set("tStatus","");T.retry=null;
+ if(msg){T.msgs.push({r:"me",t:msg});const f=r.feedback;if(f&&typeof f.score==="number"){f.score=Math.max(0,Math.min(100,Math.round(f.score)));T.scores.push(f.score);addMistakes(f);award(f.score,f.corrected||msg,null);$("tChat").append(fbBox(f))}}
+ if(r.reply_en){T.msgs.push({r:"them",t:r.reply_en});const b=themBubble($("tChat"),r.reply_en,r.reply_fr);speak(r.reply_en);
+  if(r.suggestions?.length)$("tChat").append(h("div",{class:"sugg"},h("span",{class:"note"},"Si tu bloques, tu peux dire :"),r.suggestions.slice(0,3).map(s=>h("button",{type:"button",onclick:()=>{tVoice.ta.value=s.en;speak(s.en)}},s.en,h("small",{},s.fr)))));
+  b.scrollIntoView({behavior:"smooth",block:"start"})}
+}
+$("tSend").onclick=async()=>{if(busy||!T)return;await tVoice.stop();const m=tVoice.get()||T.retry;if(!m){set("tStatus","Dis ou écris ta réponse.");return}tVoice.clear();await talkStep(m)};
+$("tEnd").onclick=()=>{const n=T?.scores.length||0,s=n?Math.round(T.scores.reduce((a,b)=>a+b,0)/n):0;$("tChat").append(h("div",{class:"card",style:"text-align:center"},h("h3",{},n?`${n} réplique(s), moyenne ${s}/100`:"Conversation terminée"),h("p",{class:"note",style:"font-size:15px"},"Chaque conversation te rapproche d'une vraie discussion avec un Américain."),h("button",{class:"btn",type:"button",style:"margin-top:10px",onclick:()=>{T=null;$("tRun").classList.add("hide");$("tPick").classList.remove("hide");renderTalkPick()}},"Nouvelle conversation")));$("tChat").lastChild.scrollIntoView({behavior:"smooth"})};
+
+/* ---------- progrès ---------- */
+function renderProgress(){
+ const i=levelInfo();set("pLevel",`Niveau ${i.L} · ${i.stage}`);set("pStage",`Environ ${i.cefr} · ${st.xp} XP au total · encore ${i.need-i.into} XP pour le niveau ${i.L+1} · meilleure série : ${st.best} jour(s)`);$("pBar").style.width=Math.round(100*i.into/i.need)+"%";
+ set("pDone",st.done);set("pDlg",Object.keys(st.dlg).length);set("pAvg",avg()??"–");
+ $("pMist").replaceChildren(...(st.mistakes.length?st.mistakes.slice(0,8).map(m=>h("li",{},h("span",{},m))):[h("li",{},h("span",{},"Rien pour l'instant. Parle, et je noterai ici ce qui revient."))]));
+ $("pHist").replaceChildren(...(st.hist.length?st.hist.slice(0,10).map(x=>h("li",{},h("span",{},x.en),h("span",{style:x.s>=75?"color:var(--ok)":""},x.s+"/100"))):[h("li",{},h("span",{},"Pas encore de phrase."))]));
+ $("setName").value=st.name;
+ $("setGoal").replaceChildren(...[3,5,10,15].map(g=>h("button",{type:"button","aria-pressed":String(st.goal===g),onclick:()=>{st.goal=g;save();renderProgress();renderHome()}},String(g))));
+ $("setRate").replaceChildren(...[[0.75,"Lente"],[0.9,"Normale"],[1.05,"Rapide"]].map(([r,l])=>h("button",{type:"button","aria-pressed":String(st.rate===r),onclick:()=>{st.rate=r;save();renderProgress();speak("This is my speed.")}},l)));
+ set("verInfo",window.claude?"Tu es dans la version Claude : correction intelligente, conversation libre et leçons créées pour toi (il faut internet). Pour t'entraîner sans connexion, installe la version hors ligne sur ton téléphone (voir le guide).":"Tu es dans la version hors ligne : phrases et dialogues intégrés, correction par comparaison. Pour la correction intelligente et la conversation libre, ouvre la version Claude.");
+}
+$("setName").addEventListener("change",()=>{st.name=$("setName").value.trim().slice(0,30);save();renderHome()});
+$("exportBtn").onclick=async()=>{const code="RA1:"+btoa(unescape(encodeURIComponent(JSON.stringify(pick()))));$("xfer").value=code;try{await navigator.clipboard.writeText(code);set("xferMsg","Code copié. Colle-le dans l'autre version, onglet Progrès.")}catch{$("xfer").select();set("xferMsg","Sélectionne le code ci-dessus et copie-le.")}};
+$("importBtn").onclick=()=>{const v=$("xfer").value.trim();try{if(!v.startsWith("RA1:"))throw 0;const o=JSON.parse(decodeURIComponent(escape(atob(v.slice(4)))));if(typeof o.xp!=="number")throw 0;load(o);save();renderHome();renderProgress();set("xferMsg","Progression importée.");$("xfer").value=""}catch{set("xferMsg","Ce code ne semble pas valide.")}};
+$("resetBtn").onclick=()=>$("resetAsk").classList.remove("hide");$("resetNo").onclick=()=>$("resetAsk").classList.add("hide");
+$("resetYes").onclick=()=>{Object.assign(st,{xp:0,streak:0,best:0,lastDay:"",fallen:false,today:{d:"",n:0},hist:[],mistakes:[],recent:[],seen:{},dlg:{},done:0,ex:null});$("resetAsk").classList.add("hide");save();renderHome();renderProgress()};
+
+/* ---------- démarrage ---------- */
+function renderAll(){renderTopics();renderHome();go(st.view||"home")}
+const hot=window.claude?.hot;hot?.snapshot?.(()=>pick());
+if(hot?.ready)hot.ready(d=>{if(d&&typeof d.xp==="number")load(d);renderAll()});else renderAll();
+
+if(window.claude?.use){
+ claude.use("sample").then(s=>{sample=s;set("modeTag",s?"Mode intelligent":"Mode hors ligne");if(st.view==="talk")renderTalkPick();if(st.view==="dialogues")renderDList()});
+ claude.use("tts").then(t=>{tts=t});
+ claude.use("dictation").then(d=>{dict=d;if(d)wireDict();voices.forEach(refreshMic)});
+ Promise.all([claude.use("db"),claude.use("user")]).then(async([d,u])=>{if(!d||!u)return;try{const id=await u.id();if(!id)return;docRef=d.doc("data/users/"+id+"/rise");const snap=await docRef.get();if(snap.exists){const o=snap.data();if((o.xp||0)>=st.xp){load(o);renderAll()}else save()}else if(!snap.metadata?.fromCache)docRef.set(pick()).catch(()=>{})}catch{}});
+}else{
+ voices.forEach(refreshMic);
+ if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});
+}
+}
+</script>
+</body>
+</html>
